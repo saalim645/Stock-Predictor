@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Trading Platform</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='demo.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+</head>
+
+<body>
+  <div class="dashboard" data-symbol="{{ symbol }}">
+    <!-- Header -->
+    <header class="header">
+      <h1>💹 Demo Trading Account</h1>
+      <p>Simulate real trading for <b>{{ symbol }}</b> stock with ₹10,00,000 virtual balance</p>
+    </header>
+
+    <!-- Top Bar -->
+    <div class="demo-top-bar">
+      <div class="stock-info">
+        <h2 id="stockName">Symbol: {{ symbol }}</h2>
+        <p id="currentPrice">Fetching live price...</p>
+      </div>
+
+      <div class="demo-balance">
+        <h3>💰 Balance: <span id="balance">₹10,00,000</span></h3>
+        <h4>📊 P&L: <span id="pnl">₹0.00</span></h4>
+        <button id="backBtn" class="secondary-btn">⬅ Back to Prediction</button>
+      </div>
+    </div>
+
+    <!-- Trading Container -->
+    <div class="trading-container">
+      <div class="chart-box" style="flex: 2;">
+        <div id="liveChart" style="height: 400px;"></div>
+      </div>
+
+      <div class="trading-actions">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" value="10" min="1">
+        <button class="buy-btn">Buy</button>
+        <button class="sell-btn">Sell</button>
+        <button class="reset-btn">Reset Account</button>
+        <div class="signal-box" id="signalBox">Signal: —</div>
+      </div>
+    </div>
+
+    <!-- Trades Section -->
+    <div class="trades-section">
+      <h3>📜 Trade History</h3>
+      <table id="tradeTable">
+        <thead>
+          <tr><th>Action</th><th>Stock</th><th>Qty</th><th>Price</th><th>Total</th><th>Time</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>Built by Mohammad Saalim Mujahid Khan</p>
+    </footer>
+  </div>
+
+  <!-- Theme Toggle Button -->
+  <button id="themeToggle">🌙 Dark / Light</button>
+
+  <!-- Demo JS -->
+  <script src="{{ url_for('static', filename='demo.js') }}"></script>
+  <script>
+    const themeBtn = document.getElementById("themeToggle");
+    if(localStorage.getItem("theme") === "light") document.body.classList.add("light");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>

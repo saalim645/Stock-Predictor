@@ -1,0 +1,321 @@
+/* === Root & Theme Variables === */
+:root {
+  --bg-dark: #0a0a0f;
+  --bg-light: #f0f0f5;
+  --text-dark: #0f111a;
+  --text-light: #111;
+  --primary: #00ffb3;
+  --secondary: #00cfff;
+  --accent: #3b82f6;
+  --danger: #ff4c4c;
+  --card-bg-dark: rgba(20, 22, 35, 0.8);
+  --card-bg-light: rgba(255, 255, 255, 0.85);
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: radial-gradient(circle at top, var(--bg-dark), #000);
+  color: #e5e7eb;
+  overflow-x: hidden;
+  transition: all 0.4s ease;
+}
+
+/* === Dashboard === */
+.dashboard {
+  padding: 25px;
+  max-width: 1200px;
+  margin: auto;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Header === */
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-size: 2.4rem;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 15px rgba(0,255,179,0.3);
+  animation: glowText 3s infinite alternate;
+}
+
+@keyframes glowText {
+  from { text-shadow: 0 0 10px var(--primary); }
+  to { text-shadow: 0 0 25px var(--secondary); }
+}
+
+/* === Top Bar === */
+.demo-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-bg-dark);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 0 25px rgba(0,255,255,0.15);
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+}
+
+.demo-top-bar:hover {
+  box-shadow: 0 0 35px rgba(0,255,255,0.25);
+}
+
+.stock-info h2 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 1.4rem;
+}
+
+/* === Buttons === */
+.secondary-btn {
+  background: rgba(0,255,255,0.1);
+  color: #00e5ff;
+  border: 1px solid #00e5ff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.secondary-btn:hover {
+  background: #00e5ff;
+  color: var(--text-dark);
+  transform: scale(1.05);
+}
+
+/* === Chart Box === */
+.chart-box {
+  background: var(--card-bg-dark);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 15px;
+  box-shadow: 0 0 20px rgba(0,255,255,0.15);
+  transition: all 0.3s ease;
+}
+
+.chart-box:hover {
+  box-shadow: 0 0 30px rgba(0,255,255,0.25);
+}
+
+/* === Trading Container === */
+.trading-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.trading-actions {
+  flex: 1;
+  min-width: 280px;
+  background: var(--card-bg-dark);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 0 20px rgba(0,255,255,0.15);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.trading-actions:hover {
+  box-shadow: 0 0 30px rgba(0,255,255,0.3);
+}
+
+.trading-actions input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0 15px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  text-align: center;
+  font-size: 17px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.trading-actions input:focus {
+  box-shadow: 0 0 12px var(--primary);
+}
+
+/* === Action Buttons === */
+.trading-actions button {
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.buy-btn {
+  background: linear-gradient(90deg, var(--primary), #00c26e);
+  color: var(--text-dark);
+  box-shadow: 0 0 20px rgba(0,255,179,0.3);
+}
+
+.buy-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 35px rgba(0,255,179,0.6);
+}
+
+.sell-btn {
+  background: linear-gradient(90deg, var(--danger), #c20000);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(255,76,76,0.3);
+}
+
+.sell-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 35px rgba(255,76,76,0.6);
+}
+
+.reset-btn {
+  background: rgba(255,255,255,0.05);
+  color: #ccc;
+}
+
+.reset-btn:hover {
+  background: rgba(255,255,255,0.15);
+  transform: scale(1.02);
+}
+
+/* === Signal Box === */
+.signal-box {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+}
+
+.signal-box.buy {
+  background: #00ffb325;
+  color: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+}
+
+.signal-box.sell {
+  background: #f8717125;
+  color: #f87171;
+  box-shadow: 0 0 10px #f87171;
+}
+
+.signal-box.hold {
+  background: rgba(255,255,255,0.08);
+  color: #9ca3af;
+}
+
+/* === Trades Section === */
+.trades-section {
+  margin-top: 30px;
+  background: var(--card-bg-dark);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 0 25px rgba(0,255,255,0.15);
+  transition: all 0.3s ease;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th, table td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+table th {
+  color: #00e5ff;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+/* === Footer === */
+footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #777;
+  font-size: 0.9rem;
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .trading-container {
+    flex-direction: column;
+  }
+}
+
+/* === Toggle Theme Button === */
+#themeToggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--primary);
+  color: var(--text-dark);
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 12px var(--primary);
+  transition: all 0.4s ease;
+  z-index: 1000;
+}
+
+#themeToggle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 18px var(--primary);
+}
+
+/* === Light Theme === */
+body.light {
+  background: radial-gradient(circle at top, var(--bg-light), #e5e5f0);
+  color: var(--text-light);
+}
+
+body.light .demo-top-bar,
+body.light .chart-box,
+body.light .trading-actions,
+body.light .trades-section {
+  background: var(--card-bg-light);
+  color: var(--text-light);
+}
+
+body.light input[type="number"] {
+  color: var(--text-light);
+  background: rgba(0,0,0,0.05);
+}
+
+body.light .secondary-btn {
+  color: var(--text-light);
+  background: rgba(0,0,0,0.1);
+}
+
+body.light .buy-btn, 
+body.light .sell-btn {
+  color: var(--text-light);
+}
+

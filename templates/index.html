@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Forecast Dashboard</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+</head>
+
+<body>
+  <div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+      <h1>📈 Stock Forecast Dashboard</h1>
+      <p>Predict next 7 days stock prices with AI insights and signals</p>
+    </header>
+
+    <!-- Input Section -->
+    <div class="input-section">
+      <input type="text" id="symbolInput" placeholder="Enter stock symbol (e.g., AAPL, TCS, INFY)">
+      <button id="predictBtn">Predict</button>
+      <button id="demoBtn" class="demo-btn">Go to Demo Account</button>
+    </div>
+
+    <!-- Error Message -->
+    <div id="error" class="error" style="display:none"></div>
+
+    <!-- Metrics Section -->
+    <div class="metrics-container" id="metricsContainer" style="display:none">
+      <div class="card latest-price" id="latestClose"></div>
+      <div class="card signal-card" id="signalCardWrapper"></div>
+      <div class="card metric-card" id="accuracyCard"></div>
+      <div class="card metric-card" id="riskCard"></div>
+    </div>
+
+    <!-- Forecast Section -->
+    <div id="forecastSection" style="display:none">
+      <h3>📊 Next 7 Days Forecast</h3>
+      <div id="forecastTableContainer"></div>
+    </div>
+
+    <!-- Chart Section -->
+    <div id="chartSection" style="display:none">
+      <h3>📈 Stock Price Chart</h3>
+      <div id="plotlyChart"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>Based on <b>Artificial Intelligence</b></p>
+    </footer>
+  </div>
+
+  <!-- Theme Toggle Button -->
+  <button id="themeToggle">🌙 Dark / Light</button>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>
+    // === Theme toggle ===
+    const themeBtn = document.getElementById("themeToggle");
+    if(localStorage.getItem("theme") === "light") document.body.classList.add("light");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>
