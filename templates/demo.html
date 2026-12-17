@@ -3,79 +3,367 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo Trading Platform</title>
+  <title>Demo Trading Studio — {{ symbol }}</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='demo.css') }}">
   <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 
 <body>
-  <div class="dashboard" data-symbol="{{ symbol }}">
+  <div class="ambient-orb orb-top" aria-hidden="true"></div>
+  <div class="ambient-orb orb-bottom" aria-hidden="true"></div>
+
+  <main class="dashboard" data-symbol="{{ symbol }}">
     <!-- Header -->
-    <header class="header">
-      <h1>💹 Demo Trading Account</h1>
-      <p>Simulate real trading for <b>{{ symbol }}</b> stock with ₹10,00,000 virtual balance</p>
+    <header class="header glass-panel">
+      <div class="brand-block">
+        <div class="brand-badge">
+          <span class="led-dot led-amber" aria-hidden="true"></span>
+          <span class="micro-label">PAPER TRADING TERMINAL // V2</span>
+        </div>
+        <h1>Demo Trading Studio</h1>
+        <p>Realistic simulated execution for <strong id="headerSymbol">{{ symbol }}</strong> with SARIMAX telemetry &amp; portfolio accounting</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="downloadPdfBtn" class="keycap-btn keycap-ember" type="button">
+          <span aria-hidden="true">⇩</span>
+          <span>PDF Report</span>
+        </button>
+        <button id="backBtn" class="keycap-btn keycap-slate secondary-btn" type="button">
+          <span aria-hidden="true">←</span>
+          <span>Back to Forecast</span>
+        </button>
+        <button id="themeToggle" class="keycap-btn keycap-ghost" type="button" aria-label="Toggle light or dark theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span class="theme-label">Light Mode</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Top Bar -->
-    <div class="demo-top-bar">
-      <div class="stock-info">
-        <h2 id="stockName">Symbol: {{ symbol }}</h2>
-        <p id="currentPrice">Fetching live price...</p>
+    <!-- Ticker Switcher & Market Controls -->
+    <section class="ticker-bar neu-panel" aria-label="Ticker Switcher and Live Feed Controls">
+      <div class="ticker-search-row">
+        <div class="input-well ticker-well">
+          <span class="input-prefix" aria-hidden="true">⌕</span>
+          <input type="text" id="demoSymbolInput" value="{{ symbol }}" placeholder="Switch symbol (AAPL, TCS, RELIANCE)" autocomplete="off" spellcheck="false" />
+        </div>
+        <button id="switchSymbolBtn" class="keycap-btn keycap-slate" type="button">Load Ticker</button>
+        <button id="refreshFeedBtn" class="keycap-btn keycap-ghost" type="button" title="Re-fetch market data & SARIMAX signal">↻ Refresh</button>
+        <button id="liveTickToggle" class="keycap-btn keycap-ghost" type="button" aria-pressed="false">
+          <span class="led-dot led-muted" id="liveTickLed" aria-hidden="true"></span>
+          <span id="liveTickLabel">Sim Tick: OFF</span>
+        </button>
       </div>
 
-      <div class="demo-balance">
-        <h3>💰 Balance: <span id="balance">₹10,00,000</span></h3>
-        <h4>📊 P&L: <span id="pnl">₹0.00</span></h4>
-        <button id="backBtn" class="secondary-btn">⬅ Back to Prediction</button>
+      <div class="preset-bar">
+        <span class="micro-label">WATCHLIST</span>
+        <div class="preset-chips">
+          <button type="button" class="chip-btn ticker-chip" data-symbol="AAPL">AAPL</button>
+          <button type="button" class="chip-btn ticker-chip" data-symbol="NVDA">NVDA</button>
+          <button type="button" class="chip-btn ticker-chip" data-symbol="MSFT">MSFT</button>
+          <button type="button" class="chip-btn ticker-chip" data-symbol="TCS">TCS</button>
+          <button type="button" class="chip-btn ticker-chip" data-symbol="INFY">INFY</button>
+          <button type="button" class="chip-btn ticker-chip" data-symbol="RELIANCE">RELIANCE</button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Trading Container -->
-    <div class="trading-container">
-      <div class="chart-box" style="flex: 2;">
-        <div id="liveChart" style="height: 400px;"></div>
+    <!-- 4-Card KPI Telemetry Strip -->
+    <section class="demo-kpi-grid" aria-label="Portfolio & Market Telemetry">
+      <article class="kpi-card glass-screen">
+        <div class="telemetry-head">
+          <span class="micro-label">ACTIVE MARKET</span>
+          <span class="micro-label badge-pill" id="dayChangeBadge">--</span>
+        </div>
+        <div class="kpi-split">
+          <h2 id="stockName">{{ symbol }}</h2>
+          <div id="currentPriceVal" class="telemetry-val">--</div>
+        </div>
+        <p id="currentPrice" class="mono-sub">Loading live telemetry…</p>
+      </article>
+
+      <article class="kpi-card neu-panel">
+        <div class="telemetry-head">
+          <span class="micro-label">TOTAL EQUITY</span>
+          <span class="micro-label badge-pill" id="totalReturnBadge">0.00%</span>
+        </div>
+        <div id="totalEquity" class="telemetry-val">₹10,00,000.00</div>
+        <p class="mono-sub">Holdings Value: <strong id="holdingsValue">₹0.00</strong></p>
+      </article>
+
+      <article class="kpi-card neu-panel">
+        <div class="telemetry-head">
+          <span class="micro-label">CASH AVAILABLE</span>
+          <span class="led-dot led-amber" aria-hidden="true"></span>
+        </div>
+        <div id="balance" class="telemetry-val">₹10,00,000.00</div>
+        <p class="mono-sub">Shares Held: <strong id="holdingsCount">0</strong> (Avg: <strong id="avgCostVal">₹0.00</strong>)</p>
+      </article>
+
+      <article class="kpi-card neu-panel">
+        <div class="telemetry-head">
+          <span class="micro-label">PORTFOLIO P&amp;L</span>
+          <span class="micro-label">REALIZED + OPEN</span>
+        </div>
+        <div id="pnl" class="telemetry-val">₹0.00</div>
+        <p class="mono-sub">Unrealized: <strong id="unrealizedPnl">₹0.00</strong></p>
+      </article>
+    </section>
+
+    <!-- Inline Toast Notification -->
+    <div id="tradeToast" class="toast-banner glass-panel" style="display:none" role="status" aria-live="polite"></div>
+
+    <!-- Trading Workspace -->
+    <section class="trading-container">
+      <!-- Live Candlestick & Forecast Screen -->
+      <article class="chart-box neu-panel">
+        <div class="panel-header">
+          <div>
+            <span class="micro-label">MARKET SCOPE // 180D + SMA20 + 7D AI FORECAST</span>
+            <h3>Live Market &amp; Projection Chart</h3>
+          </div>
+          <div class="panel-header-actions">
+            <button id="openDemoChartBtn" class="keycap-btn keycap-ghost chart-action-btn" type="button">
+              <span aria-hidden="true">⛶</span>
+              <span>Open Chart</span>
+            </button>
+            <div class="grille-accent" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="chart-screen glass-screen">
+          <div id="liveChart"></div>
+        </div>
+
+        <!-- Quantitative Indicators Strip -->
+        <div class="tech-strip">
+          <div class="tech-pill glass-screen">
+            <span class="micro-label">7D AI TARGET</span>
+            <strong id="target7dVal">--</strong>
+          </div>
+          <div class="tech-pill glass-screen">
+            <span class="micro-label">CONFIDENCE / RISK</span>
+            <strong id="confidenceRiskVal">--</strong>
+          </div>
+          <div class="tech-pill glass-screen">
+            <span class="micro-label">RSI (14)</span>
+            <strong id="rsiVal">--</strong>
+          </div>
+          <div class="tech-pill glass-screen">
+            <span class="micro-label">SMA (20)</span>
+            <strong id="sma20Val">--</strong>
+          </div>
+        </div>
+      </article>
+
+      <!-- Realistic Order Execution Console -->
+      <aside class="trading-actions neu-panel" aria-label="Order Execution Console">
+        <div class="panel-header">
+          <div>
+            <span class="micro-label">EXECUTION DESK</span>
+            <h3>Order Ticket</h3>
+          </div>
+          <span class="led-dot led-ember" aria-hidden="true"></span>
+        </div>
+
+        <!-- Aligned AI Signal Display -->
+        <div class="signal-box glass-screen" id="signalBox">
+          <div class="signal-main">AI Signal: Syncing…</div>
+          <div class="signal-sub" id="signalReason">Aligned with SARIMAX 7-day forecast</div>
+        </div>
+
+        <!-- Order Type Tabs (Market vs Limit) -->
+        <div class="segmented-control glass-screen" role="tablist" aria-label="Order Type">
+          <button type="button" class="seg-btn active" data-order-type="MARKET">Market Order</button>
+          <button type="button" class="seg-btn" data-order-type="LIMIT">Limit Order</button>
+        </div>
+
+        <!-- Quantity & Presets -->
+        <div class="qty-field">
+          <div class="field-label-row">
+            <label for="quantity" class="micro-label">QUANTITY (SHARES)</label>
+            <span class="micro-label muted" id="maxAffordableHint">Max: --</span>
+          </div>
+          <div class="input-well">
+            <input type="number" id="quantity" value="10" min="1" step="1">
+          </div>
+          <div class="qty-presets">
+            <button type="button" class="chip-btn qty-chip" data-qty="1">1</button>
+            <button type="button" class="chip-btn qty-chip" data-qty="5">5</button>
+            <button type="button" class="chip-btn qty-chip active" data-qty="10">10</button>
+            <button type="button" class="chip-btn qty-chip" data-qty="25">25</button>
+          </div>
+          <div class="qty-presets">
+            <button type="button" class="chip-btn alloc-chip" data-pct="0.10">10% Cash</button>
+            <button type="button" class="chip-btn alloc-chip" data-pct="0.25">25% Cash</button>
+            <button type="button" class="chip-btn alloc-chip" data-pct="0.50">50% Cash</button>
+            <button type="button" class="chip-btn alloc-chip" data-pct="1.00">All Held</button>
+          </div>
+        </div>
+
+        <!-- Limit Price Field (hidden in Market mode) -->
+        <div class="qty-field" id="limitPriceWrap" style="display:none">
+          <div class="field-label-row">
+            <label for="limitPrice" class="micro-label">LIMIT PRICE (₹)</label>
+            <span class="micro-label muted">Triggers when crossed</span>
+          </div>
+          <div class="input-well">
+            <input type="number" id="limitPrice" step="0.05" min="0.05" placeholder="Enter target price">
+          </div>
+        </div>
+
+        <!-- Live Order Preview -->
+        <div class="order-summary glass-screen">
+          <div class="summary-row">
+            <span>Exec Price</span>
+            <strong id="summaryPrice">--</strong>
+          </div>
+          <div class="summary-row">
+            <span>Est. Order Value</span>
+            <strong id="summaryTotal">--</strong>
+          </div>
+          <div class="summary-row">
+            <span>Remaining Cash (if Buy)</span>
+            <strong id="summaryAfterBuy">--</strong>
+          </div>
+        </div>
+
+        <!-- Buy / Sell / Reset -->
+        <div class="order-keys">
+          <button class="keycap-btn buy-btn" type="button">
+            <span>▲</span>
+            <span id="buyBtnLabel">Buy {{ symbol }}</span>
+          </button>
+          <button class="keycap-btn sell-btn" type="button">
+            <span>▼</span>
+            <span id="sellBtnLabel">Sell {{ symbol }}</span>
+          </button>
+        </div>
+
+        <button class="keycap-btn keycap-slate reset-btn" type="button">Reset Demo Account</button>
+      </aside>
+    </section>
+
+    <!-- Portfolio & Order Management Tabs -->
+    <section class="trades-section neu-panel" aria-label="Portfolio and Order Book">
+      <div class="portfolio-header">
+        <div class="segmented-control glass-screen portfolio-tabs" role="tablist">
+          <button type="button" class="seg-btn tab-btn active" data-tab="holdings">Open Positions (<span id="positionsTabCount">0</span>)</button>
+          <button type="button" class="seg-btn tab-btn" data-tab="orders">Limit Orders (<span id="ordersTabCount">0</span>)</button>
+          <button type="button" class="seg-btn tab-btn" data-tab="history">Trade History (<span id="tradeCountBadge">0</span>)</button>
+        </div>
       </div>
 
-      <div class="trading-actions">
-        <label for="quantity">Quantity</label>
-        <input type="number" id="quantity" value="10" min="1">
-        <button class="buy-btn">Buy</button>
-        <button class="sell-btn">Sell</button>
-        <button class="reset-btn">Reset Account</button>
-        <div class="signal-box" id="signalBox">Signal: —</div>
+      <!-- Tab 1: Open Positions -->
+      <div id="tab-holdings" class="tab-panel active">
+        <div class="table-glass glass-screen">
+          <table id="holdingsTable">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Qty</th>
+                <th>Avg Cost</th>
+                <th>Live Price</th>
+                <th>Market Value</th>
+                <th>Unrealized P&amp;L</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="empty-row">
+                <td colspan="7">No open positions yet. Buy shares above to build your demo portfolio.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
-    <!-- Trades Section -->
-    <div class="trades-section">
-      <h3>📜 Trade History</h3>
-      <table id="tradeTable">
-        <thead>
-          <tr><th>Action</th><th>Stock</th><th>Qty</th><th>Price</th><th>Total</th><th>Time</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
+      <!-- Tab 2: Open Limit Orders -->
+      <div id="tab-orders" class="tab-panel" style="display:none">
+        <div class="table-glass glass-screen">
+          <table id="ordersTable">
+            <thead>
+              <tr>
+                <th>Side</th>
+                <th>Symbol</th>
+                <th>Qty</th>
+                <th>Limit Price</th>
+                <th>Created</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="empty-row">
+                <td colspan="6">No pending limit orders. Switch to "Limit Order" in the ticket to queue one.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Trade History -->
+      <div id="tab-history" class="tab-panel" style="display:none">
+        <div class="table-glass glass-screen">
+          <table id="tradeTable">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Type</th>
+                <th>Stock</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Realized P&amp;L</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="empty-row">
+                <td colspan="8">No trades executed yet. Use Buy or Sell above to start simulating.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- Footer -->
-    <footer>
-      <p>Built by Mohammad Saalim Mujahid Khan</p>
+    <footer class="studio-footer">
+      <div class="footer-pill neu-panel">
+        <span class="led-dot led-amber" aria-hidden="true"></span>
+        <span>Built by <strong>Mohammad Saalim Mujahid Khan</strong></span>
+      </div>
     </footer>
+  </main>
+
+  <!-- Big-Screen Chart Modal -->
+  <div id="demoChartModal" class="chart-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="demoChartModalTitle">
+    <div class="chart-modal-shell neu-panel">
+      <div class="chart-modal-header">
+        <div class="chart-modal-title-group">
+          <span class="micro-label">MARKET SCOPE // BIG SCREEN VIEW</span>
+          <h2 id="demoChartModalTitle">Live Chart</h2>
+        </div>
+        <div class="chart-modal-actions">
+          <span class="led-dot led-ember" aria-hidden="true"></span>
+          <button id="closeDemoChartBtn" class="keycap-btn keycap-ember chart-back-btn" type="button">
+            <span aria-hidden="true">←</span>
+            <span>Back</span>
+          </button>
+        </div>
+      </div>
+      <div class="chart-modal-screen glass-screen">
+        <div id="liveChartFull"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- Theme Toggle Button -->
-  <button id="themeToggle">🌙 Dark / Light</button>
-
-  <!-- Demo JS -->
+  <script src="{{ url_for('static', filename='pdf-report.js') }}"></script>
   <script src="{{ url_for('static', filename='demo.js') }}"></script>
-  <script>
-    const themeBtn = document.getElementById("themeToggle");
-    if(localStorage.getItem("theme") === "light") document.body.classList.add("light");
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("light");
-      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
-    });
-  </script>
 </body>
 </html>

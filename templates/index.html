@@ -3,68 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Forecast Dashboard</title>
+  <title>Stock Forecast Dashboard — Studio V2</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 
 <body>
-  <div class="dashboard">
-    <!-- Header -->
-    <header class="header">
-      <h1>📈 Stock Forecast Dashboard</h1>
-      <p>Predict next 7 days stock prices with AI insights and signals</p>
+  <!-- Ambient studio depth spheres -->
+  <div class="ambient-orb orb-top" aria-hidden="true"></div>
+  <div class="ambient-orb orb-bottom" aria-hidden="true"></div>
+
+  <main class="dashboard">
+    <!-- Top Studio Header -->
+    <header class="header glass-panel">
+      <div class="brand-block">
+        <div class="brand-badge">
+          <span class="led-dot led-amber" aria-hidden="true"></span>
+          <span class="micro-label">STOCKCAST // V2</span>
+        </div>
+        <h1>Stock Forecast Studio</h1>
+        <p>7-day SARIMAX predictive telemetry, confidence bands &amp; trading signals</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="keycap-btn keycap-ghost" type="button" aria-label="Toggle light or dark theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span class="theme-label">Light Mode</span>
+        </button>
+        <a href="{{ url_for('logout') }}" class="keycap-btn keycap-ghost lock-link" aria-label="Lock and return to login page">
+          <span aria-hidden="true">🔒</span>
+          <span>Lock</span>
+        </a>
+      </div>
     </header>
 
-    <!-- Input Section -->
-    <div class="input-section">
-      <input type="text" id="symbolInput" placeholder="Enter stock symbol (e.g., AAPL, TCS, INFY)">
-      <button id="predictBtn">Predict</button>
-      <button id="demoBtn" class="demo-btn">Go to Demo Account</button>
+    <!-- Tactile Control Console -->
+    <section class="console-deck neu-panel" aria-label="Stock Symbol Controls">
+      <div class="console-top">
+        <div class="console-meta">
+          <span class="micro-label">INPUT MODULE</span>
+          <span class="micro-label muted">DEFAULT // NSE &amp; US EQUITIES</span>
+        </div>
+        <div class="grille-accent" aria-hidden="true"></div>
+      </div>
+
+      <div class="input-section">
+        <div class="input-well">
+          <span class="input-prefix" aria-hidden="true">⌕</span>
+          <input
+            type="text"
+            id="symbolInput"
+            placeholder="Enter ticker (e.g., AAPL, TCS, INFY)"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Stock symbol"
+          />
+        </div>
+
+        <div class="action-keys">
+          <button id="predictBtn" class="keycap-btn keycap-ember" type="button">
+            <span class="key-icon" aria-hidden="true">⏻</span>
+            <span>Predict</span>
+          </button>
+          <button id="demoBtn" class="keycap-btn keycap-slate demo-btn" type="button">
+            <span class="key-icon" aria-hidden="true">◈</span>
+            <span>Demo Account</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="preset-bar" aria-label="Quick Ticker Presets">
+        <span class="micro-label">PRESETS</span>
+        <div class="preset-chips">
+          <button type="button" class="chip-btn" data-symbol="AAPL">AAPL</button>
+          <button type="button" class="chip-btn" data-symbol="NVDA">NVDA</button>
+          <button type="button" class="chip-btn" data-symbol="MSFT">MSFT</button>
+          <button type="button" class="chip-btn" data-symbol="TCS">TCS</button>
+          <button type="button" class="chip-btn" data-symbol="INFY">INFY</button>
+          <button type="button" class="chip-btn" data-symbol="RELIANCE">RELIANCE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Banner -->
+    <div id="loadingBanner" class="status-screen glass-panel" style="display:none" role="status" aria-live="polite">
+      <div class="tube-loader" aria-hidden="true">
+        <span class="tube-bar"></span>
+      </div>
+      <div class="status-text">
+        <span class="micro-label">SARIMAX ENGINE // COMPUTING</span>
+        <p id="loadingText">Fetching 180-day market history and calibrating forecast…</p>
+      </div>
     </div>
 
     <!-- Error Message -->
-    <div id="error" class="error" style="display:none"></div>
+    <div id="error" class="error glass-panel" style="display:none" role="alert"></div>
+
+    <!-- Empty Welcome State -->
+    <section id="emptyState" class="empty-state neu-panel">
+      <div class="vu-screen-preview glass-screen">
+        <div class="vu-preview-header">
+          <span class="micro-label">READY // STANDBY</span>
+          <span class="micro-label">7D TELEMETRY</span>
+        </div>
+        <div class="vu-arc-wrap" aria-hidden="true">
+          <svg viewBox="0 0 240 110" class="vu-svg">
+            <path d="M 28 96 A 92 92 0 0 1 212 96" fill="none" stroke="rgba(255,106,43,0.28)" stroke-width="2" stroke-dasharray="3 5"/>
+            <path d="M 42 96 A 78 78 0 0 1 198 96" fill="none" stroke="rgba(255,106,43,0.65)" stroke-width="1.5"/>
+            <line x1="120" y1="98" x2="152" y2="34" stroke="#ff6a2b" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="120" cy="98" r="5" fill="#ff8a4c"/>
+          </svg>
+        </div>
+        <p class="empty-title">Select a preset ticker or enter any symbol above</p>
+        <p class="empty-sub">Supports US equities (AAPL, TSLA, NVDA) and Indian NSE tickers (TCS, INFY, RELIANCE).</p>
+      </div>
+    </section>
 
     <!-- Metrics Section -->
-    <div class="metrics-container" id="metricsContainer" style="display:none">
-      <div class="card latest-price" id="latestClose"></div>
-      <div class="card signal-card" id="signalCardWrapper"></div>
-      <div class="card metric-card" id="accuracyCard"></div>
-      <div class="card metric-card" id="riskCard"></div>
-    </div>
+    <section class="metrics-container" id="metricsContainer" style="display:none" aria-label="Prediction Telemetry">
+      <article class="card neu-panel latest-price" id="latestClose"></article>
+      <article class="card glass-screen signal-card" id="signalCardWrapper"></article>
+      <article class="card neu-panel metric-card" id="accuracyCard"></article>
+      <article class="card neu-panel metric-card" id="riskCard"></article>
+    </section>
 
-    <!-- Forecast Section -->
-    <div id="forecastSection" style="display:none">
-      <h3>📊 Next 7 Days Forecast</h3>
-      <div id="forecastTableContainer"></div>
-    </div>
+    <!-- Main Workspace Grid (Chart + 7-Day Forecast) -->
+    <section class="workspace-grid" id="workspaceGrid" style="display:none">
+      <!-- Chart Section -->
+      <article id="chartSection" class="neu-panel panel-block" style="display:none">
+        <div class="panel-header">
+          <div>
+            <span class="micro-label">OSCILLOSCOPE // 180D + 7D</span>
+            <h3>Stock Price Chart</h3>
+          </div>
+          <div class="panel-header-actions">
+            <button id="openChartBtn" class="keycap-btn keycap-ghost chart-action-btn" type="button">
+              <span aria-hidden="true">⛶</span>
+              <span>Open Chart</span>
+            </button>
+            <span class="led-dot led-ember" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="chart-screen glass-screen">
+          <div id="plotlyChart"></div>
+        </div>
+      </article>
 
-    <!-- Chart Section -->
-    <div id="chartSection" style="display:none">
-      <h3>📈 Stock Price Chart</h3>
-      <div id="plotlyChart"></div>
-    </div>
+      <!-- Forecast Section -->
+      <article id="forecastSection" class="neu-panel panel-block" style="display:none">
+        <div class="panel-header">
+          <div>
+            <span class="micro-label">PROJECTION // SARIMAX(1,1,1)</span>
+            <h3>Next 7 Days Forecast</h3>
+          </div>
+          <div class="panel-header-actions">
+            <button id="downloadReportBtn" class="keycap-btn keycap-ghost chart-action-btn" type="button">
+              <span aria-hidden="true">⇩</span>
+              <span>PDF Report</span>
+            </button>
+            <span class="micro-label badge-pill">INR</span>
+          </div>
+        </div>
+        <div id="forecastTableContainer" class="table-glass glass-screen"></div>
+      </article>
+    </section>
 
     <!-- Footer -->
-    <footer>
-      <p>Based on <b>Artificial Intelligence</b></p>
+    <footer class="studio-footer">
+      <div class="footer-pill neu-panel">
+        <span class="led-dot led-amber" aria-hidden="true"></span>
+        <span>Built by <strong>Mohammad Saalim Mujahid Khan</strong></span>
+      </div>
     </footer>
+  </main>
+
+  <!-- Big-Screen Chart Modal -->
+  <div id="chartModal" class="chart-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">
+    <div class="chart-modal-shell neu-panel">
+      <div class="chart-modal-header">
+        <div class="chart-modal-title-group">
+          <span class="micro-label">OSCILLOSCOPE // BIG SCREEN VIEW</span>
+          <h2 id="chartModalTitle">Stock Price Chart</h2>
+        </div>
+        <div class="chart-modal-actions">
+          <span class="led-dot led-ember" aria-hidden="true"></span>
+          <button id="closeChartBtn" class="keycap-btn keycap-ember chart-back-btn" type="button">
+            <span aria-hidden="true">←</span>
+            <span>Back</span>
+          </button>
+        </div>
+      </div>
+      <div class="chart-modal-screen glass-screen">
+        <div id="plotlyChartFull"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- Theme Toggle Button -->
-  <button id="themeToggle">🌙 Dark / Light</button>
-
+  <script src="{{ url_for('static', filename='pdf-report.js') }}"></script>
   <script src="{{ url_for('static', filename='script.js') }}"></script>
-  <script>
-    // === Theme toggle ===
-    const themeBtn = document.getElementById("themeToggle");
-    if(localStorage.getItem("theme") === "light") document.body.classList.add("light");
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("light");
-      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
-    });
-  </script>
 </body>
 </html>

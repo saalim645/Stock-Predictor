@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Access — Jaihind Institute of Management and Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+
+<body>
+  <div class="ambient-orb orb-top" aria-hidden="true"></div>
+  <div class="ambient-orb orb-bottom" aria-hidden="true"></div>
+
+  <main class="login-viewport">
+    <div class="top-utility">
+      <div class="brand-badge">
+        <span class="led-dot led-amber" aria-hidden="true"></span>
+        <span class="micro-label">STOCKCAST // ACCESS GATE</span>
+      </div>
+      <button id="themeToggle" class="keycap-btn keycap-ghost" type="button" aria-label="Toggle light or dark theme">
+        <span class="theme-icon" aria-hidden="true">◐</span>
+        <span class="theme-label">Light Mode</span>
+      </button>
+    </div>
+
+    <section class="login-card neu-panel" aria-labelledby="collegeTitle">
+      <div class="card-top-bar">
+        <span class="micro-label">ACADEMIC PORTAL // VERIFIED PROFILE</span>
+        <div class="grille-accent" aria-hidden="true"></div>
+      </div>
+
+      <!-- College Header -->
+      <header class="college-header">
+        <div class="emblem-pill glass-screen">
+          <span class="led-dot led-ember" aria-hidden="true"></span>
+          <span class="micro-label">INSTITUTE</span>
+        </div>
+        <h1 id="collegeTitle">Jaihind Institute of Management and Research</h1>
+        <p class="subtitle">Stock Forecast Studio &amp; Demo Trading Access</p>
+      </header>
+
+      <!-- Student Credentials Telemetry Screen -->
+      <div class="profile-screen glass-screen" aria-label="Student Information">
+        <div class="profile-row">
+          <span class="micro-label">CLASS</span>
+          <span class="profile-value">FYMCA</span>
+        </div>
+        <div class="profile-row">
+          <span class="micro-label">STUDENT NAME</span>
+          <span class="profile-value">Mohammad Saalim Mujahid Khan</span>
+        </div>
+        <div class="profile-row">
+          <span class="micro-label">ROLL NUMBER</span>
+          <span class="profile-value mono-badge">129</span>
+        </div>
+      </div>
+
+      <!-- Error Feedback -->
+      {% if error %}
+      <div class="error-banner glass-panel" role="alert">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <!-- PIN Form -->
+      <form method="POST" action="{{ url_for('login') }}" class="pin-form" autocomplete="off">
+        <div class="pin-header">
+          <label for="pinInput" class="micro-label">ENTER PIN</label>
+          <span class="micro-label muted">4-DIGIT PASSCODE</span>
+        </div>
+
+        <div class="pin-well">
+          <span class="input-prefix" aria-hidden="true">🔒</span>
+          <input
+            type="password"
+            id="pinInput"
+            name="pin"
+            inputmode="numeric"
+            maxlength="4"
+            pattern="[0-9]{4}"
+            placeholder="••••"
+            required
+            autofocus
+            aria-label="Enter 4-digit PIN"
+          />
+          <button type="button" id="togglePinBtn" class="pin-eye-btn" aria-label="Show or hide PIN">Show</button>
+        </div>
+
+        <!-- Visual 4-slot LED indicator -->
+        <div class="pin-leds" aria-hidden="true">
+          <span class="pin-led"></span>
+          <span class="pin-led"></span>
+          <span class="pin-led"></span>
+          <span class="pin-led"></span>
+        </div>
+
+        <button type="submit" class="keycap-btn keycap-ember submit-btn">
+          <span class="key-icon" aria-hidden="true">⏻</span>
+          <span>Verify PIN &amp; Open Dashboard</span>
+        </button>
+      </form>
+    </section>
+
+    <footer class="login-footer">
+      <div class="footer-pill neu-panel">
+        <span class="led-dot led-amber" aria-hidden="true"></span>
+        <span>Built by <strong>Mohammad Saalim Mujahid Khan</strong></span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+    const pinInput = document.getElementById("pinInput");
+    const togglePinBtn = document.getElementById("togglePinBtn");
+    const pinLeds = document.querySelectorAll(".pin-led");
+
+    function syncThemeLabel() {
+      const isLight = document.body.classList.contains("light");
+      const label = themeToggle.querySelector(".theme-label");
+      if (label) label.textContent = isLight ? "Dark Studio" : "Light Mode";
+    }
+
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light");
+    }
+    syncThemeLabel();
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+      syncThemeLabel();
+    });
+
+    togglePinBtn.addEventListener("click", () => {
+      const isHidden = pinInput.type === "password";
+      pinInput.type = isHidden ? "text" : "password";
+      togglePinBtn.textContent = isHidden ? "Hide" : "Show";
+      pinInput.focus();
+    });
+
+    function updatePinLeds() {
+      const len = pinInput.value.length;
+      pinLeds.forEach((led, idx) => {
+        led.classList.toggle("active", idx < len);
+      });
+    }
+
+    pinInput.addEventListener("input", () => {
+      pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 4);
+      updatePinLeds();
+    });
+    updatePinLeds();
+  </script>
+</body>
+</html>

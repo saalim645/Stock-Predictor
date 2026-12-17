@@ -1,0 +1,528 @@
+/* ==========================================================
+   LOGIN GATE — NEUMORPHISM + GLASSMORPHISM SLATE-EMBER THEME
+   ========================================================== */
+
+:root {
+  --bg-base: #1f2328;
+  --bg-top: #2c3138;
+  --bg-bottom: #171a1e;
+
+  --surface-1: #32373e;
+  --surface-2: #272b31;
+  --surface-recessed: #191c20;
+
+  --glass-bg: linear-gradient(145deg, rgba(48, 53, 60, 0.56), rgba(24, 27, 32, 0.76));
+  --glass-screen-bg: linear-gradient(160deg, rgba(26, 28, 33, 0.86), rgba(14, 15, 18, 0.94));
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+
+  --neu-shadow-outer:
+    -6px -6px 14px rgba(255, 255, 255, 0.045),
+    12px 16px 32px rgba(0, 0, 0, 0.58);
+  --neu-shadow-inset:
+    inset 4px 4px 10px rgba(0, 0, 0, 0.72),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.05);
+
+  --ember: #ff5e24;
+  --ember-bright: #ff8a4c;
+  --ember-deep: #d94111;
+  --ember-glow: rgba(255, 94, 36, 0.42);
+  --amber-led: #f59e0b;
+
+  --text-primary: #edf0f5;
+  --text-secondary: #a1aab5;
+  --text-muted: #76808c;
+
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-xl: 24px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.light {
+  --bg-base: #dfe3e8;
+  --bg-top: #eaedf1;
+  --bg-bottom: #cfd5dc;
+
+  --surface-1: #eaedf2;
+  --surface-2: #dce0e6;
+  --surface-recessed: #d1d6dd;
+
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(232, 236, 242, 0.56));
+  --glass-screen-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(235, 239, 245, 0.78));
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+
+  --neu-shadow-outer:
+    -7px -7px 16px rgba(255, 255, 255, 0.82),
+    8px 10px 22px rgba(138, 149, 165, 0.38);
+  --neu-shadow-inset:
+    inset 4px 4px 9px rgba(154, 165, 180, 0.42),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+
+  --ember: #f04e18;
+  --ember-bright: #ff7440;
+  --ember-deep: #c9380b;
+  --ember-glow: rgba(240, 78, 24, 0.28);
+
+  --text-primary: #1a1e24;
+  --text-secondary: #4c5563;
+  --text-muted: #6f7885;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background:
+    radial-gradient(circle at 50% -10%, rgba(255, 94, 36, 0.1), transparent 46%),
+    radial-gradient(circle at 50% 20%, var(--bg-top), var(--bg-base) 56%, var(--bg-bottom));
+  background-attachment: fixed;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ambient-orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(24px);
+}
+
+.orb-top {
+  top: -80px;
+  left: -60px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.14), rgba(20, 23, 28, 0.05) 70%);
+}
+
+.orb-bottom {
+  bottom: -90px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle at 40% 40%, rgba(255, 94, 36, 0.16), rgba(15, 18, 22, 0.05) 70%);
+}
+
+.login-viewport {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  animation: fadeSlideUp 0.55s ease-out;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.top-utility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.neu-panel {
+  background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--neu-shadow-outer), inset 0 1px 1px var(--glass-highlight);
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.glass-screen {
+  position: relative;
+  background: var(--glass-screen-bg);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--neu-shadow-inset);
+  overflow: hidden;
+}
+
+.glass-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.micro-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.micro-label.muted {
+  opacity: 0.8;
+}
+
+.led-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.led-amber {
+  background: var(--amber-led);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+}
+
+.led-ember {
+  background: var(--ember);
+  box-shadow: 0 0 10px var(--ember-glow);
+}
+
+.grille-accent {
+  width: 56px;
+  height: 18px;
+  opacity: 0.45;
+  background-image: radial-gradient(circle, var(--text-muted) 1.3px, transparent 1.5px);
+  background-size: 7px 7px;
+  flex-shrink: 0;
+}
+
+/* === Main Card === */
+.login-card {
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.college-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.emblem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.college-header h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 4.2vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* === Student Profile Screen === */
+.profile-screen {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(255, 94, 36, 0.14), transparent 65%),
+    var(--glass-screen-bg);
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+body.light .profile-row {
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+.profile-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.profile-value {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.mono-badge {
+  font-family: var(--font-mono);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 94, 36, 0.14);
+  color: var(--ember-bright);
+  border: 1px solid rgba(255, 94, 36, 0.32);
+}
+
+/* === Error Banner === */
+.error-banner {
+  padding: 11px 14px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-color: rgba(255, 90, 54, 0.5);
+  background: linear-gradient(145deg, rgba(64, 24, 18, 0.85), rgba(32, 14, 12, 0.9));
+  color: #ffd5cc;
+  animation: shake 0.32s ease-in-out;
+}
+
+body.light .error-banner {
+  background: linear-gradient(145deg, rgba(254, 226, 226, 0.92), rgba(254, 202, 202, 0.88));
+  color: #991b1b;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* === PIN Form === */
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pin-well {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-recessed);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: var(--neu-shadow-inset);
+  padding: 0 12px 0 14px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.pin-well:focus-within {
+  border-color: rgba(255, 94, 36, 0.58);
+  box-shadow: var(--neu-shadow-inset), 0 0 0 3px rgba(255, 94, 36, 0.18);
+}
+
+.input-prefix {
+  font-size: 1rem;
+  user-select: none;
+}
+
+#pinInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-align: center;
+  outline: none;
+}
+
+#pinInput::placeholder {
+  letter-spacing: 0.4em;
+  color: var(--text-muted);
+}
+
+.pin-eye-btn {
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pin-eye-btn:hover {
+  color: var(--ember-bright);
+  border-color: rgba(255, 94, 36, 0.4);
+}
+
+.pin-leds {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 2px 0;
+}
+
+.pin-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface-recessed);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pin-led.active {
+  background: var(--ember-bright);
+  border-color: rgba(255, 200, 170, 0.6);
+  box-shadow: 0 0 12px var(--ember-glow);
+}
+
+/* === Buttons === */
+.keycap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow var(--transition), filter var(--transition);
+}
+
+.keycap-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.keycap-ember {
+  color: #fff8f4;
+  background: linear-gradient(145deg, var(--ember-bright), var(--ember) 48%, var(--ember-deep));
+  border-color: rgba(255, 190, 150, 0.38);
+  box-shadow:
+    0 8px 22px var(--ember-glow),
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 2px rgba(255, 232, 214, 0.55);
+}
+
+.keycap-ember:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 28px rgba(255, 94, 36, 0.58),
+    0 4px 10px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 236, 220, 0.65);
+}
+
+.keycap-ghost {
+  min-height: 38px;
+  padding: 7px 13px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+  box-shadow: var(--neu-shadow-outer), inset 0 1px 1px var(--glass-highlight);
+}
+
+.keycap-ghost:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 94, 36, 0.3);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
+/* === Footer === */
+.login-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .login-card {
+    padding: 28px 28px;
+    gap: 20px;
+  }
+}
