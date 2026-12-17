@@ -1,7 +1,8 @@
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for, Response
 from functools import wraps
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
+import time
 import yfinance as yf
 import pandas as pd
 import numpy as np
@@ -13,20 +14,62 @@ warnings.filterwarnings("ignore")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "stockcast-fymca-1703-secret")
+SESSION_IDLE_TIMEOUT = 900  # 15 minutes
+MAX_PIN_ATTEMPTS = 5
+LOCKOUT_SECONDS = 60
+_FAILED_LOGINS = {}
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL") or os.environ.get("RENDER")),
+    PERMANENT_SESSION_LIFETIME=timedelta(seconds=SESSION_IDLE_TIMEOUT),
+)
+
+
+def _client_key():
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    return forwarded or request.remote_addr or "local"
+
+
+def _is_session_valid():
+    if not session.get("authenticated"):
+        return False
+    last_active = session.get("last_active")
+    if not isinstance(last_active, (int, float)):
+        return False
+    if (time.time() - last_active) > SESSION_IDLE_TIMEOUT:
+        return False
+    return True
+
+
+@app.after_request
+def add_security_headers(response):
+    """Prevent edge/browser caching of protected pages and add baseline security headers."""
+    if not request.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 def login_required(view_func):
-    """Redirect unauthenticated visitors to the PIN login page (or return 401 for JSON APIs)."""
+    """Redirect unauthenticated or expired visitors to /login (or return 401 for JSON APIs)."""
     @wraps(view_func)
     def wrapped(*args, **kwargs):
-        if not session.get("authenticated"):
+        if not _is_session_valid():
+            session.clear()
             if (
                 request.path.startswith("/predict")
                 or request.path.startswith("/live")
                 or request.path.startswith("/api/")
+                or request.path.startswith("/export-pdf")
             ):
                 return jsonify({"error": "Authentication required. Please log in."}), 401
             return redirect(url_for("login"))
+        session["last_active"] = time.time()
         return view_func(*args, **kwargs)
 
     return wrapped
@@ -37,20 +80,52 @@ def login_required(view_func):
 # -------------------------------------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    if session.get("authenticated"):
+    # Visiting /login explicitly locks any existing session so cutting /login cannot bypass auth
+    if request.method == "GET":
+        session.clear()
+        return render_template("login.html", error=None)
+
+    client_ip = _client_key()
+    now = time.time()
+    rec = _FAILED_LOGINS.get(client_ip, {"count": 0, "locked_until": 0.0})
+
+    if rec["locked_until"] > now:
+        remaining = max(1, int(rec["locked_until"] - now))
+        return (
+            render_template(
+                "login.html",
+                error=f"Too many failed attempts. Try again in {remaining}s.",
+            ),
+            429,
+        )
+
+    pin = request.form.get("pin", "").strip()
+    ok, student, _mode = db.verify_student_pin(pin)
+    if ok and student:
+        _FAILED_LOGINS.pop(client_ip, None)
+        session.clear()
+        session.permanent = True
+        session["authenticated"] = True
+        session["student_id"] = student["id"]
+        session["last_active"] = now
         return redirect(url_for("home"))
 
-    error = None
-    if request.method == "POST":
-        pin = request.form.get("pin", "").strip()
-        ok, student, _mode = db.verify_student_pin(pin)
-        if ok and student:
-            session["authenticated"] = True
-            session["student_id"] = student["id"]
-            return redirect(url_for("home"))
-        error = "Incorrect PIN. Please enter the valid 4-digit access PIN."
+    count = rec["count"] + 1
+    if count >= MAX_PIN_ATTEMPTS:
+        _FAILED_LOGINS[client_ip] = {"count": 0, "locked_until": now + LOCKOUT_SECONDS}
+        return (
+            render_template(
+                "login.html",
+                error=f"Too many failed attempts. Locked for {LOCKOUT_SECONDS} seconds.",
+            ),
+            429,
+        )
 
-    return render_template("login.html", error=error)
+    _FAILED_LOGINS[client_ip] = {"count": count, "locked_until": 0.0}
+    return render_template(
+        "login.html",
+        error="Incorrect PIN. Please enter the valid 4-digit access PIN.",
+    ), 401
 
 
 @app.route("/logout")
